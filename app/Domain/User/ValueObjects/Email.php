@@ -2,13 +2,19 @@
 
 namespace App\Domain\User\ValueObjects;
 
-class Email
+final readonly class Email
 {
     private readonly string $value;
 
     public function __construct(string $value)
     {
-        $this->value = $value;
+        $normalized = strtolower(trim($value));
+        if (! filter_var($normalized, FILTER_VALIDATE_EMAIL)){
+            throw new \InvalidArgumentException(
+                sprintf('"%s" is not a valid email address.', $value)
+            );
+        }
+        $this->value = $normalized;
     }
 
     public function getValue(): string
